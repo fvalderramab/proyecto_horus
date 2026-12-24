@@ -37,7 +37,7 @@ The project is structured as a sequential 12-notebook pipeline:
 9. **`09_prism_finetuning.ipynb` (PRISM Fine-Tuning):** Implements the **Precision-Informed Semantic Modeling (PRISM)** framework. Samples intra- and inter-faculty document pairs, labels semantic similarity via a DeepSeek teacher model, and fine-tunes Jina v5's adapter using LoRA and CoSENT loss.
 10. **`10_graph_topic_modeling.ipynb` (Leiden Graph Community Detection):** Constructs a cosine-similarity k-NN graph in the PRISM-adapted vector space using FAISS, followed by Leiden community detection to extract natural topological topics.
 11. **`11_final_model_evaluation.ipynb` (Universal Benchmarking & Verdict):** Consolidates assignments across all 9 modeling approaches. Computes universal geometry metrics (Silhouette, Calinski-Harabasz, Davies-Bouldin) and semantic metrics (NPMI, Diversity) on the same embedding space. Conducts a qualitative review of topic cohesion using DeepSeek to produce a final meta-evaluation.
-12. **`12_classification.ipynb` (Faculty Classification & Overlap):** Evaluates classification accuracy when predicting administrative faculties from Base vs. PRISM embeddings, proving the success of PRISM's space adaptation and measuring interdisciplinary boundaries.
+12. **`12_classification.ipynb` (Faculty Classification & Overlap):** Compares how well administrative faculties can be predicted from Base vs. PRISM embeddings. The embedded text includes the faculty name, so the scores are affected by data leakage (see Key Results).
 
 ---
 
@@ -45,7 +45,7 @@ The project is structured as a sequential 12-notebook pipeline:
 
 * **Classical vs. Modern Geometry:** Classical TF-IDF methods fail to group publications cleanly in geometric vector space (Silhouette scores near $-0.01$). Standard Jina v5 embeddings improve geometry, while PRISM fine-tuning adapts the space to group research domains with high precision.
 * **Semantic Coherence:** Modern K-Means on Jina v5 embeddings (NPMI = $0.51$) and FASTopic (NPMI = $0.46$) show significantly higher semantic coherence than Classical LDA (NPMI = $0.31$).
-* **PRISM Adaptation:** The classification experiment in `12_classification.ipynb` shows that Base Embeddings achieve ~31% accuracy when predicting the rigid administrative faculty (since they dilute the faculty tokens), while **PRISM Adapted Embeddings reach ~94% accuracy**, showcasing the adapter's ability to warp the vector space to capture institutional groupings while preserving natural interdisciplinary bridges.
+* **PRISM Adaptation (read with caution):** In `12_classification.ipynb`, a classifier predicts the faculty with ~31% accuracy from Base Embeddings and ~94% from PRISM Adapted Embeddings. **This comparison has data leakage:** the preprocessing step places the faculty name at the start of the embedded text (`[{faculty}] {type}: {title}...`), so the label is part of the input. The gap probably reflects, at least in part, the adapter learning to rely on that tag, so it should not be read as evidence of better semantic understanding or as a real classification score. A fair comparison would require regenerating both sets of embeddings without the faculty name.
 * **Interdisciplinary Boundaries:** In classification matrices, persistent confusion between certain faculties (e.g., *Science* vs. *Medicine*, or *Engineering* vs. *Agrarian Sciences*) exposes actual interdisciplinary research overlap, confirming that administrative groupings do not represent strict boundaries for scientific knowledge.
 
 ---
